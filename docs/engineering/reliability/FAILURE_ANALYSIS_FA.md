@@ -18,7 +18,7 @@ browser (3D scene, simulated vision and navigation) ──HTTP──► Python s
                                                          └── MJPEG /stream and /latest.jpg
 ```
 
-According to the [backend guide](../backend/README.md), the n8n webhook stores telemetry and broadcasts payloads to every connected `/ws/esp` client. The documented WebSocket route has no authentication; the webhook response reports the number of connected clients, but the current documentation does not define an ACK/result lifecycle for device command execution. `CAMERA_STREAM_URL` is a dashboard placeholder. The simulator is separate: its navigation runs in JavaScript in the browser, while its Python server serves the page and camera frames.
+According to the [backend guide](../../../backend/README.md), the n8n webhook stores telemetry and broadcasts payloads to every connected `/ws/esp` client. The documented WebSocket route has no authentication; the webhook response reports the number of connected clients, but the current documentation does not define an ACK/result lifecycle for device command execution. `CAMERA_STREAM_URL` is a dashboard placeholder. The simulator is separate: its navigation runs in JavaScript in the browser, while its Python server serves the page and camera frames.
 
 ### Proposed hardware and digital-twin architecture
 
@@ -64,7 +64,7 @@ In the simulator navigation loop, arm interpolation (`NAV.armT`) runs before che
 
 The defect is documented here; runtime code was not changed. A real stop threshold must be measured from speed, stopping distance, and latency.
 
-Code reference: [`navTick` in the simulator](../simulation/greenhouse_live/greenhouse_live_sim.html). It updates `NAV.armT` before the `!NAV.on` and `NAV.estT` freshness checks; therefore, while a mission remains active, the arm is updated in a tick even when the camera estimate has expired.
+Code reference: [`navTick` in the simulator](../../../simulation/greenhouse_live/greenhouse_live_sim.html). It updates `NAV.armT` before the `!NAV.on` and `NAV.estT` freshness checks; therefore, while a mission remains active, the arm is updated in a tick even when the camera estimate has expired.
 
 ## 5. Suggested classroom demonstrations
 
@@ -88,10 +88,10 @@ For each demonstration, record event time, frame/telemetry age, command ID, ACK,
 
 ## Repository references
 
-- [Project brief and architecture gaps](PROJECT_BRIEF_Space_Greenhouse.md)
-- [Backend guide and current routes](../backend/README.md)
-- [Simulator guide](../simulation/README.md)
-- [Current frontend status](../frontend/README.md)
+- [Project brief and architecture gaps](../../PROJECT_BRIEF_Space_Greenhouse.md)
+- [Backend guide and current routes](../../../backend/README.md)
+- [Simulator guide](../../../simulation/README.md)
+- [Current frontend status](../../../frontend/README.md)
 
 ---
 
@@ -116,7 +116,7 @@ simulation/greenhouse_live:
                                                       └── MJPEG /stream و /latest.jpg
 ```
 
-طبق [راهنمای backend](../backend/README.md)، وب‌هوک n8n داده را ذخیره و payload را به همهٔ کلاینت‌های باز `/ws/esp` می‌فرستد. رابط WS فعلاً بدون احراز هویت معرفی شده، پاسخ شامل تعداد کلاینت‌های متصل است و چرخهٔ ACK/نتیجه برای اجرای فرمان در مستندات فعلی تعریف نشده. `CAMERA_STREAM_URL` در داشبورد صرفاً placeholder است. شبیه‌ساز نیز مستقل است: ناوبری‌اش در JavaScript داخل صفحه اجرا می‌شود و Python server فقط صفحه و فریم دوربین را سرو می‌کند.
+طبق [راهنمای backend](../../../backend/README.md)، وب‌هوک n8n داده را ذخیره و payload را به همهٔ کلاینت‌های باز `/ws/esp` می‌فرستد. رابط WS فعلاً بدون احراز هویت معرفی شده، پاسخ شامل تعداد کلاینت‌های متصل است و چرخهٔ ACK/نتیجه برای اجرای فرمان در مستندات فعلی تعریف نشده. `CAMERA_STREAM_URL` در داشبورد صرفاً placeholder است. شبیه‌ساز نیز مستقل است: ناوبری‌اش در JavaScript داخل صفحه اجرا می‌شود و Python server فقط صفحه و فریم دوربین را سرو می‌کند.
 
 ### معماری هدف برای سخت‌افزار و دوقلو
 
@@ -182,11 +182,11 @@ n8n/AI ──HTTP پیشنهاد حالت──► اعتبارسنجی و صف 
 - SSE، صف فرمان واحد، اعتبارسنجی کامل مجوز، ACK و چرخهٔ وضعیت فرمان در backend فعلی اثبات/مستند نشده‌اند؛ باید به‌عنوان نیازهای توسعه مطرح شوند.
 - حرکت خودکار شبیه‌ساز به‌تنهایی اثبات‌کنندهٔ کنترل سخت‌افزار نیست؛ اتصال واقعی موتور، سروو، پمپ و تأیید داک نیازمند آزمون جداگانه است.
 
-کد مرجع ایراد ترتیب بررسی: [`navTick` در شبیه‌ساز](../simulation/greenhouse_live/greenhouse_live_sim.html) — در این تابع، به‌روزرسانی `NAV.armT` پیش از شرط `!NAV.on` و بررسی `NAV.estT` انجام می‌شود. بنابراین اگر دید دوربین منقضی شود ولی مأموریت هنوز فعال باشد، در همان tick بازو همچنان به‌روزرسانی می‌شود.
+کد مرجع ایراد ترتیب بررسی: [`navTick` در شبیه‌ساز](../../../simulation/greenhouse_live/greenhouse_live_sim.html) — در این تابع، به‌روزرسانی `NAV.armT` پیش از شرط `!NAV.on` و بررسی `NAV.estT` انجام می‌شود. بنابراین اگر دید دوربین منقضی شود ولی مأموریت هنوز فعال باشد، در همان tick بازو همچنان به‌روزرسانی می‌شود.
 
 ## منابع داخل مخزن
 
-- [راهنمای اصلی و تحلیل معماری/اختلاف‌های شبیه‌ساز با طرح](PROJECT_BRIEF_Space_Greenhouse.md)
-- [راهنمای backend و مسیرهای فعلی](../backend/README.md)
-- [راهنمای شبیه‌ساز](../simulation/README.md)
-- [وضعیت فعلی frontend](../frontend/README.md)
+- [راهنمای اصلی و تحلیل معماری/اختلاف‌های شبیه‌ساز با طرح](../../PROJECT_BRIEF_Space_Greenhouse.md)
+- [راهنمای backend و مسیرهای فعلی](../../../backend/README.md)
+- [راهنمای شبیه‌ساز](../../../simulation/README.md)
+- [وضعیت فعلی frontend](../../../frontend/README.md)
