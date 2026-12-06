@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$AllowedIdentities = @('maya', 'sadegh', 'saba', 'mahan', 'alisan')
+$AllowedIdentities = @('Maya', 'Sadegh', 'Saba', 'Mahan', 'Alisan')
 $PollSeconds = 3
 $StableScansRequired = 2
 $MaximumFileSizeMB = 100
@@ -21,8 +21,14 @@ function Write-Log {
 
 function Invoke-Git {
     param([string[]]$GitArgs, [switch]$Quiet)
-    $output = @(& git -C $script:Config.RepositoryPath @GitArgs 2>&1)
-    $code = $LASTEXITCODE
+    # Windows PowerShell 5.1 can turn ordinary native stderr text (for example,
+    # "Everything up-to-date") into a terminating error under Stop preference.
+    $previousPreference = $ErrorActionPreference
+    try {
+        $ErrorActionPreference = 'Continue'
+        $output = @(& git -C $script:Config.RepositoryPath @GitArgs 2>&1)
+        $code = $LASTEXITCODE
+    } finally { $ErrorActionPreference = $previousPreference }
     if (-not $Quiet -and $output.Count -gt 0) { $output | ForEach-Object { Write-Log ([string]$_) 'GIT' } }
     return @{ ExitCode = $code; Output = ($output -join [Environment]::NewLine) }
 }
@@ -53,6 +59,8 @@ function New-Configuration {
         if (-not $repoValid) { Write-Host 'That folder must be the root of an existing Git clone. Try again.' }
     } until ($repoValid)
 
+    # Invoke-Git reads the repository path from this variable during first-run setup.
+    $script:Config = @{ RepositoryPath = $repo }
     $gitRoot = Invoke-Git -GitArgs @('rev-parse', '--show-toplevel') -Quiet
     if ($gitRoot.ExitCode -ne 0 -or -not ([IO.Path]::GetFullPath($gitRoot.Output.Trim()).TrimEnd('\') -ieq $repo)) { throw 'The selected repository path is not a valid Git working tree root.' }
     $remote = Invoke-Git -GitArgs @('remote', 'get-url', 'origin') -Quiet
@@ -131,17 +139,27 @@ function Sync-StableFiles {
         if (-not (Test-IsUnderPath $destinationFull $targetRoot)) { Write-Log "Rejected an unsafe relative path: $relative" 'ERROR'; continue }
 
         $destRelative = $script:Config.TargetRelativePath + '/' + $relative
-        $dirty = Invoke-Git -GitArgs @('status', '--porcelain', '--untracked-files=all', '--', $script:Config.TargetRelativePath) -Quiet
+        $destinationExists = Test-Path -LiteralPath $destination -PathType Leaf
+        $sameContent = $false
+        if ($destinationExists) {
+            try { $sameContent = ((Get-FileSha256 $sourceFile) -eq (Get-FileSha256 $destination)) } catch { $sameContent = $false }
+        }
+        $dirty = Invoke-Git -GitArgs @('status', '--porcelain', '--untracked-files=all', '--', $destRelative) -Quiet
         if ($dirty.ExitCode -ne 0) { Write-Log 'Could not check the destination folder state.' 'ERROR'; continue }
         if (-not [string]::IsNullOrWhiteSpace($dirty.Output)) {
-            Write-Log 'Destination folder has pre-existing Git edits. Pausing copies until that folder is clean.' 'WARN'; continue
+            if ($sameContent) {
+                $Pending[$destRelative] = $true
+                $Seen[$relative] = $signature
+                Write-Log "Resuming a matching file already copied to the repository: $relative"
+            } else {
+                Write-Log "Destination file has an uncommitted edit and differs from the source; leaving it untouched: $relative" 'WARN'
+            }
+            continue
         }
 
         $parent = Split-Path -Parent $destination
         if (-not (Test-Path -LiteralPath $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
-        if (Test-Path -LiteralPath $destination -PathType Leaf) {
-            try { if ((Get-FileSha256 $sourceFile) -eq (Get-FileSha256 $destination)) { $Seen[$relative] = $signature; continue } } catch { }
-        }
+        if ($sameContent) { $Seen[$relative] = $signature; continue }
         $tempDestination = $destination + '.rawdocssync-' + [Guid]::NewGuid().ToString('N') + '.tmp'
         try {
             Copy-Item -LiteralPath $sourceFile -Destination $tempDestination -ErrorAction Stop
