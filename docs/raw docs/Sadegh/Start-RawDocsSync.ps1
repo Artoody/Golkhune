@@ -5,7 +5,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$AllowedIdentities = @('Maya', 'sadegh', 'saba', 'mahan', 'alisan')
+$AllowedIdentities = @('maya', 'sadegh', 'saba', 'mahan', 'alisan')
 $PollSeconds = 3
 $StableScansRequired = 2
 $MaximumFileSizeMB = 100
